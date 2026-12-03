@@ -1,4 +1,4 @@
-//! SigmaOS-video-cut: video cutting model inspired by Omacom's omacut.
+//! SigmaOS-video-cut: video cutting model SigmaOS-native component's omacut.
 //!
 //! Real implementation: clips, timestamps, trimming, and validation.
 //! Replaces the 104-line CLI placeholder.
