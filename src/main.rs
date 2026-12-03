@@ -1,8 +1,8 @@
-mod media;
 mod codec;
+mod media;
 
-use media::MediaPlayer;
 use codec::{Codec, CodecType};
+use media::MediaPlayer;
 
 fn main() {
     let _player = MediaPlayer::new();

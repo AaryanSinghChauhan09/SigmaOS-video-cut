@@ -50,8 +50,12 @@ impl CodecRegistry {
     }
 
     pub fn find_by_extension(&self, ext: &str) -> Option<&Codec> {
-        self.codecs.values()
-            .find(|codec| codec.extensions.iter().any(|e| e.to_lowercase() == ext.to_lowercase()))
+        self.codecs.values().find(|codec| {
+            codec
+                .extensions
+                .iter()
+                .any(|e| e.to_lowercase() == ext.to_lowercase())
+        })
     }
 }
 

@@ -49,9 +49,13 @@ impl VideoCutProject {
     }
 
     pub fn add_clip(&mut self, clip: VideoClip) -> Result<(), VideoCutError> {
-        if clip.name.trim().is_empty() { return Err(VideoCutError::EmptyName); }
+        if clip.name.trim().is_empty() {
+            return Err(VideoCutError::EmptyName);
+        }
         if clip.start_seconds >= clip.end_seconds {
-            return Err(VideoCutError::InvalidTimestamp("start must be before end".into()));
+            return Err(VideoCutError::InvalidTimestamp(
+                "start must be before end".into(),
+            ));
         }
         let id = clip.id.clone();
         if self.clips.contains_key(&id) {
@@ -61,12 +65,19 @@ impl VideoCutProject {
         Ok(())
     }
 
-    pub fn clip_count(&self) -> usize { self.clips.len() }
+    pub fn clip_count(&self) -> usize {
+        self.clips.len()
+    }
 
-    pub fn get_clip(&self, id: &str) -> Option<&VideoClip> { self.clips.get(id) }
+    pub fn get_clip(&self, id: &str) -> Option<&VideoClip> {
+        self.clips.get(id)
+    }
 
     pub fn export_timeline(&self) -> Vec<(String, u64, u64)> {
-        self.clips.values().map(|c| (c.name.clone(), c.start_seconds, c.end_seconds)).collect()
+        self.clips
+            .values()
+            .map(|c| (c.name.clone(), c.start_seconds, c.end_seconds))
+            .collect()
     }
 }
 
@@ -84,7 +95,12 @@ mod tests {
     #[test]
     fn test_add_clip_aaa() {
         let mut p = VideoCutProject::new("My Video");
-        let c = VideoClip { id: "c1".into(), name: "intro".into(), start_seconds: 0, end_seconds: 10 };
+        let c = VideoClip {
+            id: "c1".into(),
+            name: "intro".into(),
+            start_seconds: 0,
+            end_seconds: 10,
+        };
         p.add_clip(c).unwrap();
         assert_eq!(p.clip_count(), 1);
     }
@@ -92,23 +108,46 @@ mod tests {
     #[test]
     fn test_empty_name_rejected_aaa() {
         let mut p = VideoCutProject::new("My Video");
-        let c = VideoClip { id: "x".into(), name: "".into(), start_seconds: 0, end_seconds: 10 };
+        let c = VideoClip {
+            id: "x".into(),
+            name: "".into(),
+            start_seconds: 0,
+            end_seconds: 10,
+        };
         assert!(p.add_clip(c).is_err());
     }
 
     #[test]
     fn test_invalid_timestamp_rejected_aaa() {
         let mut p = VideoCutProject::new("My Video");
-        let c = VideoClip { id: "x".into(), name: "bad".into(), start_seconds: 10, end_seconds: 5 };
+        let c = VideoClip {
+            id: "x".into(),
+            name: "bad".into(),
+            start_seconds: 10,
+            end_seconds: 5,
+        };
         assert!(p.add_clip(c).is_err());
     }
 
     #[test]
     fn test_duplicate_rejected_aaa() {
         let mut p = VideoCutProject::new("My Video");
-        let c = VideoClip { id: "x".into(), name: "X".into(), start_seconds: 0, end_seconds: 10 };
+        let c = VideoClip {
+            id: "x".into(),
+            name: "X".into(),
+            start_seconds: 0,
+            end_seconds: 10,
+        };
         p.add_clip(c).unwrap();
-        let c2 = VideoClip { id: "x".into(), name: "X".into(), start_seconds: 0, end_seconds: 10 };
+        let c2 = VideoClip {
+            id: "x".into(),
+            name: "X".into(),
+            start_seconds: 0,
+            end_seconds: 10,
+        };
         assert!(p.add_clip(c2).is_err());
     }
 }
+
+pub mod codec;
+pub mod media;
