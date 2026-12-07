@@ -1,10 +1,11 @@
 //! Codec management for media formats
 //! Follows: Interface Segregation, Plugin Model
 
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// Codec type
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum CodecType {
     Video,
     Audio,
@@ -12,6 +13,7 @@ pub enum CodecType {
 }
 
 /// Codec specification
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Codec {
     pub name: String,
     pub codec_type: CodecType,
@@ -33,6 +35,7 @@ impl Codec {
 }
 
 /// Codec registry
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CodecRegistry {
     codecs: HashMap<String, Codec>,
 }
@@ -49,6 +52,11 @@ impl CodecRegistry {
         self.codecs.insert(name, codec);
     }
 
+    /// Iterate all registered codecs.
+    pub fn codecs(&self) -> impl Iterator<Item = &Codec> {
+        self.codecs.values()
+    }
+
     pub fn find_by_extension(&self, ext: &str) -> Option<&Codec> {
         self.codecs.values().find(|codec| {
             codec
@@ -62,6 +70,20 @@ impl CodecRegistry {
 impl Default for CodecRegistry {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl CodecRegistry {
+    /// Persist registry as JSON.
+    pub fn save_to(&self, path: impl AsRef<std::path::Path>) -> Result<(), String> {
+        let data = serde_json::to_string_pretty(self).map_err(|e| e.to_string())?;
+        std::fs::write(path, data).map_err(|e| e.to_string())
+    }
+
+    /// Load persisted registry.
+    pub fn load_from(path: impl AsRef<std::path::Path>) -> Result<Self, String> {
+        let data = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+        serde_json::from_str(&data).map_err(|e| e.to_string())
     }
 }
 

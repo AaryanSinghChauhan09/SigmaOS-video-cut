@@ -3,11 +3,12 @@
 //! Real implementation: clips, timestamps, trimming, and validation.
 //! Replaces the 104-line CLI placeholder.
 
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fmt;
 
 /// Video clip segment.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VideoClip {
     pub id: String,
     pub name: String,
@@ -20,6 +21,7 @@ pub enum VideoCutError {
     EmptyName,
     InvalidTimestamp(String),
     DuplicateClip(String),
+    Io(String),
 }
 
 impl fmt::Display for VideoCutError {
@@ -28,6 +30,7 @@ impl fmt::Display for VideoCutError {
             Self::EmptyName => write!(f, "clip name must not be empty"),
             Self::InvalidTimestamp(msg) => write!(f, "invalid timestamp: {}", msg),
             Self::DuplicateClip(id) => write!(f, "duplicate clip {:?}", id),
+            Self::Io(m) => write!(f, "io error: {m}"),
         }
     }
 }
@@ -35,6 +38,7 @@ impl fmt::Display for VideoCutError {
 impl std::error::Error for VideoCutError {}
 
 /// Video cutting project.
+#[derive(Debug, Serialize, Deserialize)]
 pub struct VideoCutProject {
     pub name: String,
     clips: BTreeMap<String, VideoClip>,
@@ -71,6 +75,29 @@ impl VideoCutProject {
 
     pub fn get_clip(&self, id: &str) -> Option<&VideoClip> {
         self.clips.get(id)
+    }
+
+    /// Iterate all clips.
+    pub fn clips(&self) -> impl Iterator<Item = &VideoClip> {
+        self.clips.values()
+    }
+
+    /// Remove a clip by id.
+    pub fn remove_clip(&mut self, id: &str) -> Option<VideoClip> {
+        self.clips.remove(id)
+    }
+
+    /// Persist project as JSON.
+    pub fn save_to(&self, path: impl AsRef<std::path::Path>) -> Result<(), VideoCutError> {
+        let data =
+            serde_json::to_string_pretty(self).map_err(|e| VideoCutError::Io(e.to_string()))?;
+        std::fs::write(path, data).map_err(|e| VideoCutError::Io(e.to_string()))
+    }
+
+    /// Load persisted project.
+    pub fn load_from(path: impl AsRef<std::path::Path>) -> Result<Self, VideoCutError> {
+        let data = std::fs::read_to_string(path).map_err(|e| VideoCutError::Io(e.to_string()))?;
+        serde_json::from_str(&data).map_err(|e| VideoCutError::Io(e.to_string()))
     }
 
     pub fn export_timeline(&self) -> Vec<(String, u64, u64)> {
