@@ -1,8 +1,5 @@
-mod codec;
-mod media;
-
-use codec::{Codec, CodecType};
-use media::MediaPlayer;
+use sigmaos_video_cut::codec::{Codec, CodecType};
+use sigmaos_video_cut::media::MediaPlayer;
 
 fn main() {
     let _player = MediaPlayer::new();

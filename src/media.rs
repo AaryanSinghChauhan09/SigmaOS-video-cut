@@ -94,7 +94,7 @@ mod tests {
 
     #[test]
     fn test_media_player() {
-        let mut player = MediaPlayer::new();
+        let player = MediaPlayer::new();
         assert!(!player.is_playing());
     }
 }
