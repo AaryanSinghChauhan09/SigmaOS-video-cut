@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-video-cut — video cutting CLI.
 //!
 //! Project (state at --file PATH or $XDG_DATA_HOME/sigmaos/project.json):

@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-video-cut: video cutting model SigmaOS-native component's omacut.
 //!
 //! Real implementation: clips, timestamps, trimming, and validation.
