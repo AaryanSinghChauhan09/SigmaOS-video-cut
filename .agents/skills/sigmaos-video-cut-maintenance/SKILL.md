@@ -1,6 +1,6 @@
 ---
 name: sigmaos-video-cut-maintenance
-description: Maintain SigmaOS-video-cut (system): Lossless-ish video trimmer
+description: "Maintain SigmaOS-video-cut (system): Lossless-ish video trimmer"
 ---
 
 # SigmaOS-video-cut Maintenance & Parity Skill
