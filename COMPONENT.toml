@@ -1,6 +1,7 @@
 [component]
 name = "SigmaOS-video-cut"
 description = "Lossless-ish video trimmer"
+license = "GPL-3.0-or-later"
 version = "0.1.0"
 tier = 5
 
