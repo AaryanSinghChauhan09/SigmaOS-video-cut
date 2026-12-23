@@ -1,7 +1,7 @@
 # SigmaOS-video-cut
 
 - **Description:** Lossless-ish video trimmer
-- **Language:** Rust · **Maturity:** implemented
+- **Language:** Rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 4 source file(s), ~709 non-empty LOC
 - **Tests:** `tests/` present
 - **Depends on:** `SigmaOS-system`
